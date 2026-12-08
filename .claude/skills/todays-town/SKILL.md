@@ -5,7 +5,7 @@ description: Working guide for Today's Town, a daily city-guessing Reddit game (
 
 # Today's Town – working guide
 
-Daily game in a Reddit post: the same city for everyone, up to 5 photos from weak to strong clue, 5 typed guesses. Solo hackathon entry. **Deadline Tue 8 Dec 2026 18:00 PST (Wed 03:00 Budapest); aim to submit Tue ~22:00 Budapest.** Full plan: `hackathon-plan.md`.
+Daily game in a Reddit post: the same city for everyone, up to 5 photos from weak to strong clue, 5 typed guesses. Solo hackathon entry. **Deadline Tue 8 Dec 2026 18:00 PST (Wed 03:00 Budapest); aim to submit Tue ~22:00 Budapest.** Game, rules and code layout: `todays-town/README.md`.
 
 ## Hard rules
 - `devvit upload` / `npm run playtest` only. **Never `devvit publish`.**
