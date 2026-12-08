@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="light dark">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Today's Town</title>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="modulepreload" href="splash.js">
+    <style>
+    :root {
+      --paper: #f3ead8;
+      --ink: #3b2f22;
+      --acc: #a3472f;
+      --sec: #2f5d62;
+      --card: #fffdf7;
+      --line: #e0d2b4;
+      --soft: #6f604c;
+      --btn: #a3472f;
+      --btnshadow: #7c3523;
+      --btn2: #2f5d62;
+      --btn2shadow: #1f3f43;
+      --frame: #fffdf7;
+      --frameink: #6f604c;
+    }
+    /* Dark twin: the postcard on a dark desk; the polaroid frame stays cream. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #1d1914;
+        --ink: #eee4d1;
+        --acc: #e58a6c;
+        --sec: #8cc4c0;
+        --card: #2a241d;
+        --line: #463c30;
+        --soft: #b9aa90;
+        --btn: #b0503a;
+        --btnshadow: #6e2c1d;
+        --btn2: #2f6b70;
+        --btn2shadow: #173235;
+        --frame: #ece2cc;
+        --frameink: #5f513f;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        15px / 1.35 'Courier Prime',
+        ui-monospace,
+        monospace;
+    }
+    .card {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      padding: 10px 12px 12px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-weight: 400;
+      font-size: 26px;
+      color: var(--acc);
+      margin: 0;
+      line-height: 1;
+    }
+    /* Postmark: number and date in a round stamp-like mark. */
+    .no {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--sec);
+      border: 1.5px solid var(--sec);
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+      transform: rotate(-2deg);
+    }
+    .no:empty {
+      visibility: hidden;
+    }
+    .polaroid {
+      min-height: 0;
+      background: var(--frame);
+      border: 1px solid var(--line);
+      padding: 6px 6px 0;
+      transform: rotate(-1deg);
+      box-shadow: 0 2px 0 var(--line);
+      display: grid;
+      grid-template-rows: 1fr auto;
+      cursor: pointer;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: cover;
+      display: block;
+      background: #2b241c;
+    }
+    .polaroid .cap {
+      font-family: Caveat, cursive;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--frameink);
+      padding: 0 4px 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--soft);
+      min-width: 0;
+    }
+    .meta .hook {
+      display: block;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .play {
+      background: var(--btn);
+      color: #fff;
+      border: 0;
+      padding: 11px 22px;
+      font:
+        700 16px 'Courier Prime',
+        monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--btnshadow);
+      flex: none;
+    }
+    .play:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--btnshadow);
+    }
+    .play:focus-visible {
+      outline: 2px solid var(--sec);
+      outline-offset: 3px;
+    }
+    .play.done {
+      background: var(--btn2);
+      box-shadow: 0 3px 0 var(--btn2shadow);
+    }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <header>
+        <h1>Today's Town</h1>
+        <span class="no" id="no"></span>
+      </header>
+      <div class="polaroid" id="photo" aria-hidden="true">
+        <img id="img" alt="">
+        <div class="cap">
+          <span>where is this?</span><span>photo 1 of 5</span>
+        </div>
+      </div>
+      <footer>
+        <div class="meta" id="meta">
+          <span class="hook">Five photos. Guess the city.</span>
+        </div>
+        <button class="play" id="start-btn" type="button">Play</button>
+      </footer>
+    </div>
+    <script src="splash.js" type="module"></script>
+  </body>
+</html>

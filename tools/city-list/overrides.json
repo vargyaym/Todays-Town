@@ -1,0 +1,55 @@
+{
+  "add": [
+    { "id": "Q23800", "note": "Valletta (population under the 40k cut-off)" },
+    { "id": "Q585", "name": "Oslo", "note": "Oslo (not typed as city or municipality; English label missing from the query service on 3 Dec 2026)" }
+  ],
+  "remove": [
+    { "id": "Q12172", "note": "Canton of Basel-Stadt (a county/province/region, not a city)" },
+    { "id": "Q104994", "note": "Los Angeles County (a county/province/region, not a city)" },
+    { "id": "Q5925", "note": "Orange County (a county/province/region, not a city)" },
+    { "id": "Q108117", "note": "Marin County (a county/province/region, not a city)" },
+    { "id": "Q83965", "note": "Kocaeli Province (a county/province/region, not a city)" },
+    { "id": "Q81551", "note": "Konya Province (a county/province/region, not a city)" },
+    { "id": "Q108143", "note": "San Diego County (a county/province/region, not a city)" },
+    { "id": "Q107146", "note": "Alameda County (a county/province/region, not a city)" },
+    { "id": "Q108053", "note": "San Bernardino County (a county/province/region, not a city)" },
+    { "id": "Q107126", "note": "Arlington County (a county/province/region, not a city)" },
+    { "id": "Q110739", "note": "Santa Clara County (a county/province/region, not a city)" },
+    { "id": "Q108101", "note": "San Mateo County (a county/province/region, not a city)" },
+    { "id": "Q108111", "note": "Riverside County (a county/province/region, not a city)" },
+    { "id": "Q108047", "note": "Kern County (a county/province/region, not a city)" },
+    { "id": "Q108106", "note": "Santa Barbara County (a county/province/region, not a city)" },
+    { "id": "Q108067", "note": "Sonoma County (a county/province/region, not a city)" },
+    { "id": "Q108127", "note": "Ventura County (a county/province/region, not a city)" },
+    { "id": "Q108093", "note": "El Dorado County (a county/province/region, not a city)" },
+    { "id": "Q13580", "note": "Metro Manila (a county/province/region, not a city)" },
+    { "id": "Q108058", "note": "Contra Costa County (a county/province/region, not a city)" },
+    { "id": "Q169952", "note": "Imperial County (a county/province/region, not a city)" }
+  ],
+  "aliases": [
+    { "id": "Q60", "alias": "NYC" },
+    { "id": "Q60", "alias": "New York" },
+    { "id": "Q65", "alias": "LA" },
+    { "id": "Q61", "alias": "Washington" },
+    { "id": "Q61", "alias": "DC" }
+  ],
+  "countryCodes": {
+    "Q55": "NL"
+  },
+  "partOf": [
+    { "id": "Q11299", "of": "Q60", "note": "Manhattan is part of New York City" },
+    { "id": "Q18419", "of": "Q60", "note": "Brooklyn is part of New York City" },
+    { "id": "Q18424", "of": "Q60", "note": "Queens is part of New York City" },
+    { "id": "Q18426", "of": "Q60", "note": "The Bronx is part of New York City" },
+    { "id": "Q18432", "of": "Q60", "note": "Staten Island is part of New York City" },
+    { "id": "Q179645", "of": "Q1490", "note": "Shinjuku is part of Tokyo" },
+    { "id": "Q193638", "of": "Q1490", "note": "Shibuya is part of Tokyo" },
+    { "id": "Q190088", "of": "Q1490", "note": "Minato is part of Tokyo" },
+    { "id": "Q180294", "of": "Q33935", "note": "Jaffa is part of Tel Aviv" },
+    { "id": "Q271911", "of": "Q199605", "note": "Dispur is part of Guwahati" }
+  ],
+  "centres": [
+    { "id": "Q1489", "lat": 19.433, "lon": -99.133, "note": "Mexico City: Zócalo (the Wikidata point is the middle of the whole entity, in the southern suburbs)" },
+    { "id": "Q334", "lat": 1.287, "lon": 103.855, "note": "Singapore: Civic District / Marina Bay (the Wikidata point is the middle of the island)" }
+  ]
+}

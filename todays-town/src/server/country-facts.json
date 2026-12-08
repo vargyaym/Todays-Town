@@ -1,0 +1,211 @@
+{
+  "note": "Country hints: shown after 3 guesses none of which was in the right country. Server-only (keyed by the answer's country). Each fact reads after the label 'A hint about the country:' and must not name the country, its people or any of its cities. Several per country so players can't memorise them; the server rotates through them. Check with: node tools/photo-pipeline/check-facts.mjs",
+  "facts": {
+    "Portugal": [
+      "It is home to the world's oldest bookshop still in business, open since 1732.",
+      "It produces about half of the world's cork, stripped by hand from oak trees.",
+      "Its alliance with England, signed in 1373, is the oldest one still in force.",
+      "Its border with its only neighbour was fixed in 1297, one of the oldest borders in Europe.",
+      "Its sailors were the first Europeans to reach India by sea, in 1498.",
+      "It loves dried salted cod so much that locals say there's a recipe for every day of the year."
+    ],
+    "France": [
+      "It welcomes more foreign tourists than any other country in the world.",
+      "Thanks to its overseas territories, it spans 12 time zones, more than any other country.",
+      "In 2016 it became the first country to ban supermarkets from throwing away unsold food.",
+      "A former president once asked how anyone could govern a country with 246 kinds of cheese.",
+      "Its national anthem was written in a single night in 1792 by an army officer."
+    ],
+    "United Kingdom": [
+      "It invented the postage stamp in 1840, and it's still the only country that doesn't print its name on its stamps.",
+      "Nowhere in it is more than about 113 km (70 miles) from the sea.",
+      "It is made up of four nations that each send their own team to the football World Cup.",
+      "It drinks roughly 100 million cups of tea every day.",
+      "It drives on the left, and its plugs have three rectangular pins."
+    ],
+    "Italy": [
+      "It has more UNESCO World Heritage Sites than any other country.",
+      "Two independent countries lie entirely inside its borders.",
+      "Its people eat around 23 kg of pasta each per year, the most in the world.",
+      "Europe's tallest active volcano is on one of its islands.",
+      "Its national football team plays in blue, a colour that isn't on its flag.",
+      "Eyeglasses were invented here in the late 1200s."
+    ],
+    "Spain": [
+      "It is the world's biggest producer of olive oil.",
+      "Its national anthem has no official lyrics, so nobody sings along.",
+      "Every August one of its towns throws over 100 tonnes of tomatoes in a giant food fight.",
+      "Dinner here usually starts around 9 or 10 pm, among the latest in Europe.",
+      "It has two cities on the African mainland.",
+      "It is the second most visited country in the world."
+    ],
+    "Netherlands": [
+      "About a quarter of it lies below sea level.",
+      "It has more bicycles than people.",
+      "Its people are the tallest in the world on average.",
+      "Its fans wear orange, the royal family's colour, even though orange isn't on the flag.",
+      "In 2001 it became the first country to legalise same-sex marriage.",
+      "Its government doesn't sit in its capital."
+    ],
+    "Czech Republic": [
+      "It drinks more beer per person than any other country, around 130 litres a year.",
+      "The word 'robot' comes from a 1920 play by one of its writers.",
+      "Sugar cubes were invented here, in 1843.",
+      "Soft contact lenses were invented here, first made on a home-built machine from a children's construction set.",
+      "It has more than 2,000 castles and chateaux."
+    ],
+    "Austria": [
+      "Mozart was born here, in 1756.",
+      "It is home to the world's oldest zoo still open, founded in 1752.",
+      "The Alps cover about 60% of it.",
+      "It has no coast and borders eight countries.",
+      "The energy drink Red Bull was created by one of its businessmen."
+    ],
+    "Turkey": [
+      "It lies on two continents.",
+      "Tulips reached Western Europe from here in the 1500s.",
+      "It has one of the oldest known temples in the world, built about 11,500 years ago.",
+      "It drinks more tea per person than any other country.",
+      "Saint Nicholas, the original Santa Claus, was a bishop on its southern coast.",
+      "In 1928 it switched from the Arabic to the Latin alphabet."
+    ],
+    "Greece": [
+      "It has about 6,000 islands, but only around 200 of them have people living on them.",
+      "The first modern Olympic Games were held here, in 1896.",
+      "Its national anthem has 158 verses, the most of any anthem.",
+      "Its alphabet gave science and maths letters like π, Σ and Δ.",
+      "Feta cheese has protected origin status here: in the EU, only cheese made here may use the name."
+    ],
+    "Poland": [
+      "Marie Curie, the first person to win two Nobel Prizes, was born here.",
+      "Copernicus, who put the Sun at the centre of the solar system, was born here.",
+      "Wild bison still roam in the last primeval lowland forest in Europe, part of which is here.",
+      "Its 1791 constitution was the first modern written constitution in Europe.",
+      "It grows more apples than any other country in Europe."
+    ],
+    "United States": [
+      "It is the third most populous country in the world.",
+      "It still measures everyday temperatures in Fahrenheit, one of only a handful of countries that do.",
+      "It has more than 60 national parks.",
+      "Its highest mountain is in a state it bought from Russia in 1867.",
+      "It has the largest economy in the world."
+    ],
+    "Brazil": [
+      "It is the only country in the Americas whose main language is Portuguese.",
+      "It has been the world's biggest coffee producer for over 150 years.",
+      "About 60% of the Amazon rainforest is inside its borders.",
+      "It has won the men's football World Cup five times, more than any other country.",
+      "It borders every South American country except two.",
+      "Its capital was built from scratch in the late 1950s and, seen from above, is shaped like an aeroplane."
+    ],
+    "Mexico": [
+      "Maize, chillies and avocados were first farmed here.",
+      "It has more Spanish speakers than any other country.",
+      "One of its engineers patented an early colour television system in 1940.",
+      "Its Day of the Dead, on 1–2 November, is on UNESCO's list of intangible heritage.",
+      "The largest pyramid in the world by volume is here, hidden under a hill with a church on top."
+    ],
+    "Argentina": [
+      "It is the eighth-largest country in the world.",
+      "In 1892 it became the first country to solve a crime using fingerprints.",
+      "The highest mountain outside Asia is here.",
+      "Its people eat some of the most beef per person in the world.",
+      "Pope Francis, the first pope from the Americas, was born here.",
+      "Its football team has won three World Cups, the latest in 2022."
+    ],
+    "Canada": [
+      "It has the longest coastline of any country in the world.",
+      "About 60% of the world's lakes are here.",
+      "Basketball was invented by one of its citizens, in 1891.",
+      "It produces about 70% of the world's maple syrup.",
+      "Its border with its southern neighbour is the longest land border in the world.",
+      "Insulin was discovered here, in 1921."
+    ],
+    "Japan": [
+      "It is made up of more than 14,000 islands.",
+      "A hotel here has been open since the year 705, making it one of the oldest businesses in the world.",
+      "A train company here once publicly apologised for leaving 20 seconds early.",
+      "It has around 4 million vending machines.",
+      "About two-thirds of it is covered by forest.",
+      "It has more 7-Eleven shops than any other country."
+    ],
+    "Singapore": [
+      "It is one of only three city-states left in the world.",
+      "Selling chewing gum has been banned here since 1992.",
+      "About a quarter of its land has been reclaimed from the sea.",
+      "It has four official languages.",
+      "It is an island country just one degree north of the equator."
+    ],
+    "Australia": [
+      "It is the only country that covers a whole continent.",
+      "It has more than 10,000 beaches.",
+      "Its Great Barrier Reef is the largest living structure on Earth.",
+      "Its national science agency helped invent the technology behind Wi-Fi.",
+      "Most of its mammals and reptiles live nowhere else on Earth.",
+      "Voting is compulsory here, and people who don't vote get fined."
+    ],
+    "South Africa": [
+      "It has three capital cities: one for the government, one for parliament and one for the courts.",
+      "It has 12 official languages.",
+      "The world's first human heart transplant was performed here, in 1967.",
+      "It is the only country that built nuclear weapons and then gave them all up.",
+      "It completely surrounds another independent country.",
+      "Two Nobel Peace Prize winners lived on the same street here."
+    ],
+    "Morocco": [
+      "The world's oldest university still running was founded here in 859.",
+      "At its closest point it is only about 14 km from Europe.",
+      "In 1777 it was one of the first countries to recognise the United States.",
+      "In 2022 its football team became the first from Africa to reach a World Cup semi-final.",
+      "Almost all of the world's argan oil comes from trees that grow only here.",
+      "It holds about 70% of the world's known phosphate reserves."
+    ],
+    "South Korea": [
+      "Its alphabet was invented by a king in the 1440s.",
+      "Until 2023 everyone here was officially one year old at birth.",
+      "It has more industrial robots per factory worker than any other country.",
+      "It has the lowest birth rate in the world, under one child per woman.",
+      "The heavily guarded strip along its northern border has become an accidental wildlife refuge.",
+      "It has hundreds of kinds of fermented cabbage and radish dishes, eaten with almost every meal."
+    ],
+    "Germany": [
+      "It has more than 1,000 kinds of sausage and about 1,500 breweries.",
+      "Much of its motorway network has no general speed limit.",
+      "It borders nine countries.",
+      "The printing press with movable metal type was invented here around 1440.",
+      "The tradition of the Christmas tree started here.",
+      "Its men's football team has won four World Cups."
+    ],
+    "Denmark": [
+      "LEGO was invented here; the name comes from words meaning 'play well'.",
+      "Its flag is said to be the oldest national flag still in use.",
+      "Nowhere in it is more than about 50 km from the sea.",
+      "It regularly ranks among the happiest countries in the world.",
+      "Greenland, the world's largest island, is part of its kingdom.",
+      "It gets around half of its electricity from wind."
+    ],
+    "Ireland": [
+      "It has no wild snakes.",
+      "Halloween goes back to a Celtic festival celebrated here.",
+      "Its state emblem is a harp.",
+      "It has won the Eurovision Song Contest seven times, a record it shares with Sweden.",
+      "A passage tomb here is older than Stonehenge and the pyramids of Giza.",
+      "Its patron saint wasn't born here."
+    ],
+    "People's Republic of China": [
+      "It is as wide as five time zones, but the whole country uses just one.",
+      "Paper, the compass, gunpowder and printing were all invented here.",
+      "It has the world's longest high-speed rail network, more than 40,000 km.",
+      "Its giant pandas are lent to foreign zoos, never given away.",
+      "It borders 14 countries, tied with Russia for the most."
+    ],
+    "Thailand": [
+      "It is the only country in Southeast Asia that was never colonised by a European power.",
+      "Its calendar counts from the Buddha's death, so 2026 is the year 2569 here.",
+      "Red Bull is based on an energy drink invented here.",
+      "It is one of the world's biggest rice exporters.",
+      "People here stop and stand still in public when the national anthem plays at 8 am and 6 pm.",
+      "People here greet each other with a slight bow, palms pressed together."
+    ]
+  }
+}

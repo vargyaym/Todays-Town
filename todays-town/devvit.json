@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "todays-town",
+  "post": {
+    "entrypoints": {
+      "default": {
+        "entry": "splash.html",
+        "styles": {
+          "backgroundColor": "#f3ead8ff",
+          "backgroundColorDark": "#1d1914ff"
+        }
+      },
+      "game": {
+        "entry": "game.html",
+        "styles": {
+          "backgroundColor": "#f3ead8ff",
+          "backgroundColorDark": "#1d1914ff"
+        }
+      }
+    }
+  },
+  "server": {},
+  "menu": {
+    "items": [
+      {
+        "label": "Today's Town: post today's puzzle",
+        "description": "Posts the daily city puzzle now (the app also posts it every day just after 00:00 UTC).",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/on/menu/new-post"
+      },
+      {
+        "label": "Today's Town: post the always-current puzzle",
+        "description": "A post that always shows the current day's puzzle – good for pinning.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/on/menu/current-post"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/on/app/install"
+  },
+  "scripts": {
+    "dev": "npm run watch"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/cron/daily-post",
+        "cron": "5 * * * *"
+      }
+    }
+  }
+}

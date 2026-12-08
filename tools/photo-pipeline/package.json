@@ -1,0 +1,18 @@
+{
+  "name": "todays-town-photo-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Collects, scores and prepares Mapillary photos for Today's Town puzzles. Runs locally; never shipped with the app.",
+  "scripts": {
+    "collect": "node collect.mjs",
+    "score": "node score.mjs",
+    "review": "node review-server.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@mapbox/vector-tile": "^3.0.0",
+    "pbf": "^5.2.1",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0"
+  }
+}

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Today's Town – test play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;700&display=swap">
+<style>
+  :root { --paper:#f3ead8; --ink:#3b2f22; --acc:#a3472f; --sec:#2f5d62; --card:#fffdf7; --line:#e0d2b4; --soft:#7a6a55; --near:#e2b341; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font: 16px/1.4 'Courier Prime', ui-monospace, monospace; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .app { max-width: 1100px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 10px 14px 16px; gap: 10px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .title { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--acc); line-height: 1; }
+  .sub { font-size: 12px; color: var(--soft); }
+  .linkbtn { background: none; border: 0; border-bottom: 1.5px dashed var(--soft); padding: 0; font-size: 13px; color: var(--soft); }
+  .stage { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .polaroid { background: var(--card); border: 1px solid var(--line); padding: 8px 8px 0; transform: rotate(-1deg); transition: transform .25s; box-shadow: 0 1px 0 var(--line); }
+  .polaroid img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #e9dfc9; cursor: zoom-in; }
+  .caption { font-family: Caveat, cursive; font-size: 20px; color: var(--soft); display: flex; justify-content: space-between; padding: 2px 4px 4px; }
+  .strip { display: flex; gap: 8px; }
+  .thumb { flex: 1; aspect-ratio: 4/3; background: var(--card); border: 1px solid var(--line); padding: 3px; position: relative; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.locked { display: flex; align-items: center; justify-content: center; color: var(--line); font-size: 18px; background: transparent; border-style: dashed; }
+  .thumb.active { outline: 2px solid var(--sec); outline-offset: 1px; }
+  .thumb span { position: absolute; left: 4px; bottom: 2px; font: 700 11px 'Courier Prime', monospace; color: #fff; text-shadow: 0 0 3px #000; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 28px; }
+  .stamps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stamp { display: inline-block; border: 2px solid var(--acc); color: var(--acc); padding: 1px 7px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; transform: rotate(-3deg); }
+  .stamp:nth-child(2n) { transform: rotate(2deg); }
+  /* Right country, wrong city: a yellow (ochre) stamp with dark ink, readable on the paper. */
+  .stamp.near { background: var(--near); border-color: #9a7418; color: var(--ink); }
+  .hint.near { color: #8a6510; font-weight: 700; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--sec); display: block; }
+  .dots i.on { background: var(--sec); }
+  .dots i.bad { background: var(--acc); border-color: var(--acc); }
+  .dots i.near { background: var(--near); border-color: #9a7418; }
+  .dots i.win { background: var(--sec); box-shadow: 0 0 0 3px #2f5d6233; }
+  /* Country hint: a handwritten note pinned to the journal page. */
+  .fact { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--sec); padding: 6px 10px 8px; font-size: 14px; transform: rotate(.4deg); }
+  .fact b { display: block; font-family: Caveat, cursive; font-size: 20px; font-weight: 700; color: var(--sec); line-height: 1.1; }
+  .result .fact { text-align: left; margin-top: 10px; transform: none; }
+  .fact b .icon { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; }
+  /* Icons: hand-drawn-ish line icons, inline SVG in the ink colour (no icon font, no CDN). */
+  .icon { width: 20px; height: 20px; display: inline-block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .rowend { display: flex; align-items: center; gap: 10px; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--sec); background: var(--card); color: var(--sec); display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: background .15s, color .15s; }
+  .iconbtn .icon { width: 22px; height: 22px; }
+  .iconbtn:hover, .iconbtn:focus-visible { background: var(--sec); color: var(--card); outline: none; }
+  /* The hint bulb pops in once when it's first offered, then waits quietly. */
+  .iconbtn.new { animation: pop .6s ease-out; }
+  @keyframes pop { 0% { transform: scale(.4) rotate(-15deg); opacity: 0; } 60% { transform: scale(1.15) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .iconbtn.new { animation: none; } }
+  .guess { position: relative; }
+  .guess input { width: 100%; font: inherit; font-size: 17px; color: var(--ink); background: var(--card); border: 2px solid var(--ink); padding: 10px 12px; outline: none; border-radius: 0; }
+  .guess input:focus { border-color: var(--sec); }
+  .hint { font-size: 13px; color: var(--soft); min-height: 18px; margin-top: 4px; }
+  .hint.err { color: var(--acc); font-weight: 700; }
+  .sug { list-style: none; margin: 4px 0 0; padding: 0; background: var(--card); border: 1px solid var(--line);
+    max-height: 296px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--soft) var(--line); }
+  .sug::-webkit-scrollbar { width: 8px; }
+  .sug::-webkit-scrollbar-track { background: var(--line); }
+  .sug::-webkit-scrollbar-thumb { background: var(--soft); border-radius: 4px; }
+  .sug li { padding: 8px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); }
+  .sug li:first-child { border-top: 0; }
+  .sug li.hi { background: #2f5d621f; }
+  .sug small { color: var(--soft); }
+  .result { background: var(--card); border: 1px solid var(--line); padding: 16px; text-align: center; position: relative; }
+  .result .big { font-family: 'DM Serif Display', serif; font-size: 34px; line-height: 1.05; margin: 8px 0 2px; }
+  .result .country { color: var(--soft); }
+  .result .stamp { font-size: 15px; }
+  .emoji { font-size: 24px; letter-spacing: 3px; margin: 10px 0; }
+  .robot { text-align: left; font-size: 13px; border-top: 1.5px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+  .robot b { font-family: Caveat, cursive; font-size: 20px; font-weight: 700; color: var(--sec); }
+  .robot ol { margin: 4px 0 0; padding-left: 22px; }
+  .credits { text-align: left; font-size: 11px; color: var(--soft); margin-top: 8px; }
+  .credits a { color: var(--soft); }
+  .primary { background: var(--acc); color: #fff; border: 0; padding: 10px 18px; font-weight: 700; margin-top: 12px; }
+  .lightbox { position: fixed; inset: 0; background: #1d1711f2; display: none; align-items: center; justify-content: center; z-index: 9; overflow: hidden; touch-action: none; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100vw; max-height: 100vh; transition: transform .2s; cursor: zoom-in; }
+  .lightbox.zoomed img { cursor: zoom-out; }
+  .lightbox .close { position: absolute; top: 10px; right: 14px; color: #fff; background: none; border: 0; font-size: 30px; }
+  .lightbox .tip { position: absolute; bottom: 10px; color: #fffa; font-size: 12px; }
+  .empty { text-align: center; padding: 40px 10px; color: var(--soft); }
+  /* Typing on a phone: give the photo and the input everything, hide the rest. */
+  @media (max-width: 760px) {
+    body.typing header, body.typing .strip, body.typing .row, body.typing .fact { display: none; }
+    body.typing .polaroid { transform: none; padding: 4px 4px 0; }
+    body.typing .caption { display: none; }
+    .sug { max-height: 132px; }
+  }
+  /* Wide screens: photo left (~60%), everything else in a column on the right. */
+  @media (min-width: 900px) {
+    .stage { flex-direction: row; align-items: flex-start; gap: 24px; }
+    .left { flex: 0 0 60%; display: flex; flex-direction: column; gap: 12px; }
+    .right { flex: 1; display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="title">Today's Town</div>
+      <div class="sub" id="sub">test puzzle</div>
+    </div>
+    <button class="linkbtn" id="newBtn">new puzzle</button>
+  </header>
+  <div class="stage" id="stage"><div class="empty">Loading…</div></div>
+</div>
+<div class="lightbox" id="lb"><button class="close" aria-label="Close">×</button><img alt=""><div class="tip">click to zoom · Esc to close</div></div>
+
+<script>
+// Line icons (24×24, stroke = currentColor), drawn for this game.
+const ICONS = {
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3z"/><path d="M12 7.5a3 3 0 0 1 3 3"/>',
+};
+const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const $ = (s, r = document) => r.querySelector(s);
+const norm = (s) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+let cities = [], nameById = new Map(), idx = [], countryIdx = [], game = null, viewing = 1, sugs = [], hi = 0, hintMsg = '', hintErr = false, hintNear = false, left = null, hintJustOffered = false;
+
+// Everyday names for countries whose official English name differs.
+const COUNTRY_ALIASES = {
+  'United States': ['USA', 'US', 'America', 'United States of America'],
+  'United Kingdom': ['UK', 'Britain', 'Great Britain', 'England', 'Scotland', 'Wales', 'Northern Ireland'],
+  Netherlands: ['Holland'],
+  "People's Republic of China": ['China', 'PRC'],
+  'Czech Republic': ['Czechia'],
+  'South Korea': ['Korea'],
+  'United Arab Emirates': ['UAE', 'Emirates'],
+  Turkey: ['Türkiye'],
+  Germany: ['Deutschland'],
+  Spain: ['España'],
+  Italy: ['Italia'],
+  Japan: ['Nippon'],
+};
+
+async function loadCities() {
+  cities = await (await fetch('/api/play/cities')).json();
+  idx = cities.map((c, i) => ({ i, keys: [c.n, ...c.a].map(norm) }));
+  nameById = new Map(cities.map((c) => [c.id, c.n]));
+  const byCountry = new Map();
+  cities.forEach((c, i) => { if (c.c) { if (!byCountry.has(c.c)) byCountry.set(c.c, []); byCountry.get(c.c).push(i); } });
+  countryIdx = [...byCountry].map(([name, members]) => ({ name, members, keys: [name, ...(COUNTRY_ALIASES[name] ?? [])].map(norm) }));
+}
+
+function search(q) {
+  const n = norm(q);
+  if (!n) return [];
+  const out = [];
+  for (const e of idx) {
+    let score = -1, via = null;
+    e.keys.forEach((k, j) => {
+      let s = -1;
+      // A main name counts a bit more than an alias; fame (Wikipedia editions) is added so
+      // "wi" → Vienna (Wien) beats Windhoek, but "sao p" → São Paulo beats São Petersburgo.
+      if (k === n) s = 4; else if (k.startsWith(n)) s = 3; else if (k.split(' ').some((w) => w.startsWith(n))) s = 1;
+      // Short inputs favour main names ("por" → Porto, not Sydney via "Port Jackson");
+      // from 4 letters on an alias counts almost fully ("wien" → Vienna).
+      if (s > 0 && j > 0) s -= n.length <= 3 ? 0.8 : 0.3;
+      if (s > score) { score = s; via = j === 0 ? null : cities[e.i].a[j - 1]; }
+    });
+    if (score > 0) out.push({ c: cities[e.i], score: score + cities[e.i].f * 0.004, via, rank: e.i });
+  }
+  // Country search: "portugal", "usa", "holl" → that country's cities, most famous first.
+  // Ranked just below a city whose own name starts with the text, so "por" still shows Porto.
+  if (n.length >= 2) {
+    const seen = new Map(out.map((o) => [o.rank, o]));
+    for (const ct of countryIdx) {
+      let s = -1;
+      for (const k of ct.keys) {
+        if (k === n) s = Math.max(s, 3.6);
+        else if (k.startsWith(n) && n.length >= 3) s = Math.max(s, 2.9);
+        else if (n.length >= 4 && k.split(' ').some((w) => w.startsWith(n))) s = Math.max(s, 2.5);
+      }
+      if (s < 0) continue;
+      for (const i of ct.members) {
+        const score = s + cities[i].f * 0.004;
+        const prev = seen.get(i);
+        // Already matched by name (e.g. London via its alias "London UK"): keep the better score.
+        if (prev) { if (score > prev.score) Object.assign(prev, { score, via: null, inCountry: true }); continue; }
+        const entry = { c: cities[i], score, via: null, inCountry: true, rank: i };
+        seen.set(i, entry);
+        out.push(entry);
+      }
+    }
+  }
+  // City names: the best 8. A country: all of its cities. The list scrolls (CSS), so on a
+  // phone it stays ~3.5 rows tall and the photo stays visible.
+  out.sort((a, b) => b.score - a.score || a.rank - b.rank);
+  return out.some((o) => o.inCountry) ? out : out.slice(0, 8);
+}
+
+async function newGame() {
+  const res = await fetch('/api/play/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  const j = await res.json();
+  if (!res.ok) { $('#stage').innerHTML = `<div class="empty">${j.error}</div>`; return; }
+  game = j; left = j.left; viewing = 1; hintMsg = ''; hintErr = false;
+  render();
+  setTimeout(() => $('#guess')?.focus({ preventScroll: true }), 50);
+}
+
+const photoUrl = (n) => `/api/play/${game.gameId}/photo/${n}`;
+
+function render() {
+  const g = game;
+  $('#sub').textContent = `test puzzle · ${left} more ready`;
+  const wrong = g.guesses.filter((x) => !x.correct);
+  const dots = Array.from({ length: 5 }, (_, i) => {
+    const n = i + 1;
+    if (g.done && g.solvedOn === n) return '<i class="win on"></i>';
+    if (n <= wrong.length) return `<i class="${wrong[n - 1].sameCountry ? 'near' : 'bad'}" title="${wrong[n - 1].sameCountry ? 'right country' : 'wrong'}"></i>`;
+    return `<i class="${n <= g.revealed ? 'on' : ''}"></i>`;
+  }).join('');
+  const stamps = wrong
+    .map((x) => `<span class="stamp ${x.sameCountry ? 'near' : ''}" title="${x.sameCountry ? `Right country (${x.country}), wrong city` : 'Wrong'}">${x.name} ${x.sameCountry ? '≈' : '✗'}</span>`)
+    .join('');
+  const strip = Array.from({ length: 5 }, (_, i) => {
+    const n = i + 1;
+    if (n > g.revealed && !g.done) return `<div class="thumb locked">${n}</div>`;
+    if (n > g.revealed) return `<div class="thumb locked">${n}</div>`;
+    return `<button class="thumb ${n === viewing ? 'active' : ''}" data-view="${n}" aria-label="Photo ${n}"><img src="${photoUrl(n)}" alt=""><span>${n}</span></button>`;
+  }).join('');
+
+  const leftHtml = `
+    <div class="polaroid"><img id="main" src="${photoUrl(viewing)}" alt="Photo ${viewing} of 5">
+      <div class="caption"><span>photo ${viewing} of 5</span><span>tap to zoom</span></div></div>
+    <div class="strip">${strip}</div>`;
+
+  let right;
+  if (!g.done) {
+    right = `
+      <div class="row"><div class="stamps">${stamps}</div><div class="rowend">${
+        g.hintAvailable && !g.countryHint
+          ? `<button class="iconbtn ${hintJustOffered ? 'new' : ''}" id="hintBtn" aria-label="Show a hint about the country" title="Hint about the country">${icon('bulb')}</button>`
+          : ''
+      }<div class="dots" aria-label="${g.revealed} of 5 photos">${dots}</div></div></div>
+      ${g.countryHint ? `<div class="fact" role="note"><b>${icon('bulb')}A hint about the country:</b>${g.countryHint}</div>` : ''}
+      <div class="guess">
+        <input id="guess" autocomplete="off" spellcheck="false" placeholder="City or country…" aria-label="Your guess">
+        <div class="hint ${hintErr ? 'err' : hintNear ? 'near' : ''}" id="hint">${hintMsg || (g.revealed === 1 ? 'Name the city. Every wrong guess shows another photo.' : `${5 - wrong.length} guesses left`)}</div>
+        <ul class="sug" id="sug" hidden></ul>
+      </div>`;
+  } else {
+    const emoji = Array.from({ length: 5 }, (_, i) => i + 1 === g.solvedOn ? '🟩' : i < wrong.length ? (wrong[i].sameCountry ? '🟨' : '🟥') : '⬜').join('');
+    right = `
+      <div class="row"><div class="stamps">${stamps}</div><div class="dots">${dots}</div></div>
+      <div class="result">
+        <span class="stamp" style="border-color:${g.solvedOn ? 'var(--sec)' : 'var(--acc)'};color:${g.solvedOn ? 'var(--sec)' : 'var(--acc)'}">${g.solvedOn ? `solved on photo ${g.solvedOn}` : 'the answer was'}</span>
+        <div class="big">${g.answer.name}</div>
+        <div class="country">${g.answer.country}</div>
+        <div class="emoji">${emoji}</div>
+        ${g.countryHint ? `<div class="fact"><b>${icon('bulb')}Your hint was about ${g.answer.country}:</b>${g.countryHint}</div>` : ''}
+        <div class="robot"><b>Where the robot guessed</b> <small>(stand-in for “Where Reddit guessed”)</small>
+          <ol>${g.photos.map((p, i) => `<li>photo ${i + 1}: ${p.clipGuess} <small>· clue ${p.clue.toFixed(2)}</small></li>`).join('')}</ol></div>
+        <div class="credits">Photos: ${g.photos.map((p, i) => `${i + 1}. <a href="${p.credit.url}" target="_blank" rel="noopener">${p.credit.author}</a>`).join(' · ')} — Mapillary, ${g.photos[0].credit.license}</div>
+        <button class="primary" id="again">Next test puzzle</button>
+      </div>`;
+  }
+  $('#stage').innerHTML = `<div class="left">${leftHtml}</div><div class="right">${right}</div>`;
+  hintJustOffered = false; // pop once, not on every re-render
+  wire();
+}
+
+function showSugs() {
+  const ul = $('#sug');
+  if (!ul) return;
+  ul.hidden = !sugs.length;
+  ul.innerHTML = sugs.map((s, i) => `<li class="${i === hi ? 'hi' : ''}" data-i="${i}"><span>${s.c.n}${s.via ? ` <small>(${s.via})</small>` : ''}${s.c.p ? ` <small>· ${nameById.get(s.c.p)}</small>` : ''}</span><small>${s.inCountry ? `<b>${s.c.c}</b>` : s.c.c}</small></li>`).join('');
+  ul.querySelector('.hi')?.scrollIntoView({ block: 'nearest' });
+}
+
+function setHint(msg, err) {
+  hintMsg = msg; hintErr = err; hintNear = false;
+  const h = $('#hint');
+  if (h) { h.textContent = msg; h.className = `hint ${err ? 'err' : ''}`; }
+}
+
+async function submit(city) {
+  const res = await fetch(`/api/play/${game.gameId}/guess`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cityId: city.id }) });
+  const j = await res.json();
+  if (!res.ok) { setHint(j.error, true); return; }
+  const last = j.guesses.at(-1);
+  const newFact = j.hintAvailable && !game.hintAvailable;
+  hintJustOffered = newFact;
+  game = { ...game, ...j };
+  viewing = game.revealed;
+  hintMsg = !last.correct && !game.done ? (last.sameCountry ? `Right country, wrong city! ${city.n} is close. Here's another photo.` : newFact ? `Not ${city.n}. Here's another photo – tap the bulb for a hint about the country.` : `Not ${city.n}. Here's another photo.`) : '';
+  hintNear = !last.correct && last.sameCountry;
+  hintErr = false;
+  sugs = [];
+  document.body.classList.remove('typing');
+  render();
+  if (!game.done) $('#guess')?.focus({ preventScroll: true });
+}
+
+function wire() {
+  const input = $('#guess');
+  if (input) {
+    input.addEventListener('focus', () => document.body.classList.add('typing'));
+    // Delay so a tap on a suggestion still lands; re-renders replace the input, so only
+    // leave typing mode if no guess field has focus by then.
+    input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.id !== 'guess') document.body.classList.remove('typing'); }, 150));
+    input.addEventListener('input', () => { sugs = search(input.value); hi = 0; showSugs(); if (hintErr) setHint('', false); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { hi = Math.min(hi + 1, sugs.length - 1); showSugs(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { hi = Math.max(hi - 1, 0); showSugs(); e.preventDefault(); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (sugs[hi]) submit(sugs[hi].c);
+        else if (input.value.trim()) setHint(`"${input.value.trim()}" isn't in the city list. Try another spelling.`, true);
+      } else if (e.key === 'Escape') { sugs = []; showSugs(); }
+    });
+    $('#sug').addEventListener('mousedown', (e) => { const li = e.target.closest('li'); if (li) { e.preventDefault(); submit(sugs[Number(li.dataset.i)].c); } });
+  }
+  $('#main').onclick = () => openLb(photoUrl(viewing));
+  document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => { viewing = Number(b.dataset.view); render(); }));
+  const again = $('#again');
+  if (again) again.onclick = newGame;
+  const hintBtn = $('#hintBtn');
+  if (hintBtn) hintBtn.onclick = revealHint;
+}
+
+async function revealHint() {
+  const res = await fetch(`/api/play/${game.gameId}/hint`, { method: 'POST' });
+  const j = await res.json();
+  if (!res.ok) { setHint(j.error, true); return; }
+  game = { ...game, ...j };
+  hintMsg = ''; hintNear = false; hintErr = false;
+  render();
+}
+
+const lb = $('#lb');
+function openLb(src) { lb.classList.add('open'); lb.classList.remove('zoomed'); $('img', lb).src = src; $('img', lb).style.transform = ''; }
+$('img', lb).addEventListener('click', (e) => {
+  e.stopPropagation();
+  const img = e.currentTarget;
+  if (lb.classList.toggle('zoomed')) {
+    const r = img.getBoundingClientRect();
+    img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    img.style.transform = 'scale(2.5)';
+  } else img.style.transform = '';
+});
+lb.addEventListener('click', () => lb.classList.remove('open'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+$('#newBtn').onclick = newGame;
+
+// /play?demo loads the page without starting a game (for UI checks with made-up states).
+if (new URLSearchParams(location.search).has('demo')) loadCities();
+else loadCities().then(newGame);
+</script>
+</body>
+</html>

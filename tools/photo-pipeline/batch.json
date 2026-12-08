@@ -1,0 +1,5 @@
+{
+  "note": "Cities for run-batch.mjs. The real puzzle list is kept private while the puzzles are still running; Lisbon (postcard no. 1) is the example. Reserves are run only if asked: node run-batch.mjs --reserves",
+  "cities": ["Lisbon"],
+  "reserves": []
+}

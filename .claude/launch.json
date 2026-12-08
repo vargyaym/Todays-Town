@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "review",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/photo-pipeline/review-server.mjs"
+      ],
+      "port": 5177
+    },
+    {
+      "name": "game",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "todays-town/src/server/test/dev-server.ts"
+      ],
+      "port": 5180
+    }
+  ]
+}

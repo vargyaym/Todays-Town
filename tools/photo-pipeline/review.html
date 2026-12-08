@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today's Town – puzzle review</title>
+<style>
+  :root { --paper:#f3ead8; --ink:#3b2f22; --acc:#a3472f; --sec:#2f5d62; --card:#fffdf7; --line:#e0d2b4; --soft:#7a6a55; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+  header { display: flex; gap: 16px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--paper); z-index: 2; flex-wrap: wrap; }
+  h1 { font: 22px Georgia, serif; color: var(--acc); margin: 0; }
+  select, button, textarea { font: inherit; }
+  button { background: var(--card); border: 1px solid var(--ink); color: var(--ink); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  button.primary { background: var(--sec); color: #fff; border-color: var(--sec); }
+  button.danger { color: var(--acc); border-color: var(--acc); }
+  .status { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--soft); }
+  .status.approved { background: var(--sec); color: #fff; border-color: var(--sec); }
+  .status.rejected { background: var(--acc); color: #fff; border-color: var(--acc); }
+  main { padding: 14px 18px 40px; }
+  .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .slot { background: var(--card); border: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .slot h2 { font-size: 13px; margin: 0; display: flex; justify-content: space-between; }
+  .big { width: 100%; aspect-ratio: 4/3; object-fit: cover; cursor: zoom-in; background: #ddd; display: block; }
+  .meta { font-size: 12px; color: var(--soft); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .warn { color: var(--acc); font-weight: 600; font-size: 12px; }
+  .alts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .alts img { width: 100%; aspect-ratio: 4/3; object-fit: cover; cursor: pointer; opacity: .85; border: 2px solid transparent; }
+  .alts img:hover { opacity: 1; border-color: var(--sec); }
+  .bar { height: 6px; background: var(--line); }
+  .bar span { display: block; height: 100%; background: var(--acc); }
+  .actions { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  textarea { width: 340px; height: 34px; border: 1px solid var(--line); background: var(--card); padding: 6px; }
+  #picker { margin-top: 18px; display: none; }
+  #picker .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  #picker figure { margin: 0; background: var(--card); border: 1px solid var(--line); cursor: pointer; }
+  #picker figure:hover { border-color: var(--sec); }
+  #picker img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+  #picker figcaption { font-size: 11px; padding: 2px 4px; color: var(--soft); }
+  #lightbox { position: fixed; inset: 0; background: rgba(20,15,10,.92); display: none; align-items: center; justify-content: center; z-index: 5; cursor: zoom-out; }
+  #lightbox img { max-width: 96vw; max-height: 92vh; }
+  .help { color: var(--soft); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Today's Town · review</h1>
+  <select id="city"></select>
+  <span id="status" class="status"></span>
+  <span class="help">Click a photo to enlarge · click an alternate to swap it in · "All photos" to pick any candidate</span>
+</header>
+<main>
+  <div class="slots" id="slots"></div>
+  <div class="actions">
+    <button class="primary" id="approve">Approve puzzle</button>
+    <button id="save">Save as draft</button>
+    <button class="danger" id="reject">Reject city</button>
+    <textarea id="note" placeholder="Note (optional)"></textarea>
+    <span id="msg" class="help"></span>
+  </div>
+  <section id="picker">
+    <h2 id="pickerTitle" style="font:16px Georgia,serif"></h2>
+    <div class="grid" id="pickerGrid"></div>
+  </section>
+</main>
+<div id="lightbox"><img alt=""></div>
+<script>
+const $ = (s) => document.querySelector(s);
+let dir, draft, all, byId;
+
+async function loadCities() {
+  const cities = await (await fetch('/api/cities')).json();
+  $('#city').innerHTML = cities.map((c) => `<option value="${c.dir}">${c.city.name}, ${c.city.country} – ${c.status}</option>`).join('');
+  if (cities.length) load(cities[0].dir);
+  else $('#slots').textContent = 'No drafts yet. Run collect.mjs, score.mjs and assemble.mjs for a city first.';
+}
+
+async function load(d) {
+  dir = d;
+  ({ draft, all } = await (await fetch(`/api/draft/${encodeURIComponent(d)}`)).json());
+  byId = new Map(all.map((p) => [p.id, { ...p, ...(draft.photos[p.id] ?? {}) }]));
+  $('#note').value = draft.note ?? '';
+  $('#picker').style.display = 'none';
+  render();
+}
+
+const img = (id) => `/img/${encodeURIComponent(dir)}/${id}.jpg`;
+
+function render() {
+  $('#status').textContent = draft.status;
+  $('#status').className = `status ${draft.status}`;
+  $('#slots').innerHTML = draft.slots.map(slotHtml).join('');
+}
+
+// One slot's card. Swapping only redraws the slots it touches, so the rest of the page stays put.
+function slotHtml(s, i) {
+    const p = byId.get(s.chosen);
+    if (!p) return `<div class="slot"><h2>Photo ${i + 1}</h2><p class="warn">No photo</p><button data-all="${i}">All photos</button></div>`;
+    const warn = [...(p.flagged ?? []), p.spoiler ? `name visible: "${p.spoiler}"` : null].filter(Boolean);
+    return `<div class="slot">
+      <h2><span>Photo ${i + 1}</span><span>clue ${p.clue.toFixed(2)}</span></h2>
+      <div class="bar"><span style="width:${Math.round(p.clue * 100)}%"></span></div>
+      <img class="big" src="${img(p.id)}" data-zoom="${p.id}" alt="Photo ${i + 1}">
+      <div class="meta">CLIP guesses <b>${p.top.map((t) => t.city).join(', ')}</b></div>
+      <div class="meta">© ${p.creator} · ${p.capturedAt} · ${(p.distanceM / 1000).toFixed(1)} km from centre · <a href="${p.url}" target="_blank" rel="noopener">Mapillary</a></div>
+      ${warn.length ? `<div class="warn">⚠ ${warn.join(' · ')}</div>` : ''}
+      <div class="alts">${s.alternates.filter((a) => a !== s.chosen).map((a) => `<img src="${img(a)}" data-slot="${i}" data-pick="${a}" title="clue ${byId.get(a)?.clue.toFixed(2)}" alt="">`).join('')}</div>
+      <button data-all="${i}">All photos</button>
+    </div>`;
+}
+
+function renderSlot(i) {
+  $('#slots').children[i].outerHTML = slotHtml(draft.slots[i], i);
+}
+
+// The clicked alternate and the current photo trade places, so the other thumbnails don't move.
+// A photo picked from "All photos" puts the old one at the front of the alternates instead.
+function swap(slot, id) {
+  const s = draft.slots[slot];
+  const old = s.chosen;
+  const k = s.alternates.indexOf(id);
+  if (k >= 0 && old) s.alternates = s.alternates.map((a, j) => (j === k ? old : a)).filter((a, j) => j === k || a !== old);
+  else {
+    s.alternates = s.alternates.filter((a) => a !== id);
+    if (old && !s.alternates.includes(old)) s.alternates.unshift(old);
+  }
+  s.chosen = id;
+  renderSlot(slot);
+  // A photo can only be used once: if another slot had it, that slot is now empty.
+  for (const [j, other] of draft.slots.entries()) if (j !== slot && other.chosen === id) { other.chosen = null; renderSlot(j); }
+}
+
+function showAll(slot) {
+  const used = new Set(draft.slots.map((s) => s.chosen));
+  $('#pickerTitle').textContent = `All ${all.length} candidates, weakest clue first – click one to use it as photo ${slot + 1}`;
+  $('#pickerGrid').innerHTML = [...all].sort((a, b) => a.clue - b.clue).map((p) =>
+    `<figure data-slot="${slot}" data-pick="${p.id}" style="${used.has(p.id) ? 'opacity:.4' : ''}"><img src="${img(p.id)}" loading="lazy" alt=""><figcaption>clue ${p.clue.toFixed(2)} · ${p.top[0].city}</figcaption></figure>`).join('');
+  $('#picker').style.display = 'block';
+  $('#picker').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function save(status) {
+  if (status === 'approved' && draft.slots.some((s) => !s.chosen)) { $('#msg').textContent = 'Every slot needs a photo first.'; return; }
+  const res = await fetch(`/api/draft/${encodeURIComponent(dir)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slots: draft.slots, status, note: $('#note').value }) });
+  const j = await res.json();
+  $('#msg').textContent = res.ok ? `Saved (${j.status}).` : `Error: ${j.error}`;
+  if (res.ok) { draft.status = j.status; render(); loadCitiesKeep(); }
+}
+async function loadCitiesKeep() {
+  const cities = await (await fetch('/api/cities')).json();
+  $('#city').innerHTML = cities.map((c) => `<option value="${c.dir}" ${c.dir === dir ? 'selected' : ''}>${c.city.name}, ${c.city.country} – ${c.status}</option>`).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-pick],[data-zoom],[data-all]');
+  if (!t) return;
+  if (t.dataset.pick) { swap(Number(t.dataset.slot), t.dataset.pick); if (t.tagName === 'FIGURE') $('#picker').style.display = 'none'; }
+  else if (t.dataset.zoom) { $('#lightbox img').src = img(t.dataset.zoom); $('#lightbox').style.display = 'flex'; }
+  else if (t.dataset.all) showAll(Number(t.dataset.all));
+});
+$('#lightbox').onclick = () => ($('#lightbox').style.display = 'none');
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lightbox').style.display = 'none'; });
+$('#city').onchange = (e) => load(e.target.value);
+$('#approve').onclick = () => save('approved');
+$('#save').onclick = () => save('draft');
+$('#reject').onclick = () => save('rejected');
+loadCities();
+</script>
+</body>
+</html>

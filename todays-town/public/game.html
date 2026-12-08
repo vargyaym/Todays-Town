@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="color-scheme" content="light dark">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    >
+    <title>Today's Town</title>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="modulepreload" href="game.js">
+    <style>
+    /* Kraft and terracotta. Dark twin: the same postcard on a dark desk – the polaroid frame stays cream. */
+    :root {
+      --paper: #f3ead8;
+      --ink: #3b2f22;
+      --acc: #a3472f;
+      --sec: #2f5d62;
+      --card: #fffdf7;
+      --line: #e0d2b4;
+      --soft: #6f604c;
+      --near: #e2b341;
+      --nearline: #9a7418;
+      --nearink: #7a5a0e;
+      --btn: #a3472f;
+      --btnshadow: #7c3523;
+      --frame: #fffdf7;
+      --frameink: #6f604c;
+      --hl: #2f5d621f;
+      --oncolor: #fffdf7;
+      --bulb: #f2c94c;
+      --ring: rgba(47, 93, 98, 0.45);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #1d1914;
+        --ink: #eee4d1;
+        --acc: #e58a6c;
+        --sec: #8cc4c0;
+        --card: #2a241d;
+        --line: #463c30;
+        --soft: #b9aa90;
+        --near: #e2b341;
+        --nearline: #b8901f;
+        --nearink: #e9c45e;
+        --btn: #b0503a;
+        --btnshadow: #6e2c1d;
+        --frame: #ece2cc;
+        --frameink: #5f513f;
+        --hl: #8cc4c026;
+        --oncolor: #1d1914;
+        --bulb: #1d1914;
+        --ring: rgba(140, 196, 192, 0.5);
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        16px / 1.4 'Courier Prime',
+        ui-monospace,
+        monospace;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    a {
+      color: inherit;
+    }
+    .app {
+      max-width: 1100px;
+      /* Nothing may stick out sideways (the deal-in animation, a stamp landing): with page zoom
+         allowed, mobile browsers would zoom the whole page out to fit it. */
+      overflow-x: clip;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px 14px;
+      gap: 8px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      color: var(--acc);
+      line-height: 1;
+      margin: 0;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .sub {
+      font-size: 13px;
+      color: var(--soft);
+      text-align: right;
+      margin-left: auto;
+      line-height: 1.25;
+    }
+    .sub {
+      min-width: 0;
+    }
+    .sub span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Small phones: a little more room for "found by 1,234 of 2,345". */
+    @media (max-width: 399px) {
+      header {
+        gap: 8px;
+      }
+      .title {
+        font-size: 21px;
+      }
+    }
+    /* Smallest phones: the line goes under the title, in one row. */
+    @media (max-width: 359px) {
+      header {
+        flex-wrap: wrap;
+        row-gap: 2px;
+      }
+      #infoBtn {
+        margin-left: auto;
+      }
+      .sub {
+        order: 3;
+        flex-basis: 100%;
+        margin-left: 0;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sub span {
+        display: inline;
+      }
+      .sub span + span::before {
+        content: ' · ';
+      }
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .left,
+    .right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* The photo as a polaroid, tilted a little; straight while typing or zoomed. */
+    .polaroid {
+      background: var(--frame);
+      border: 1px solid var(--line);
+      padding: 7px 7px 0;
+      transform: rotate(-1deg);
+      transition: transform 0.25s;
+      box-shadow: 0 2px 0 var(--line);
+      margin: 0 2px;
+    }
+    .photo {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: #2b241c;
+      cursor: zoom-in;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .photo img.fill {
+      object-fit: cover;
+    }
+    .caption {
+      font-family: Caveat, cursive;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--frameink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 2px;
+      min-height: 34px;
+    }
+    .caption small {
+      font-family: 'Courier Prime', monospace;
+      font-size: 13px;
+      font-weight: 400;
+    }
+
+    /* Wrong guesses as rubber stamps, the Hint button at the end of the row. */
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+    }
+    .stamps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .stamp {
+      display: inline-block;
+      border: 2px solid var(--acc);
+      color: var(--acc);
+      padding: 1px 7px;
+      font-weight: 700;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      transform: rotate(var(--r, -3deg));
+      white-space: nowrap;
+    }
+    .stamp.near {
+      background: var(--near);
+      border-color: var(--nearline);
+      color: #2b2115;
+    }
+    /* A new stamp is pressed on: it comes down big and lands with a little bump. */
+    .stamp.thud {
+      animation: thud 0.42s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+    }
+    @keyframes thud {
+      0% {
+        transform: scale(2.2) rotate(var(--r, -3deg));
+        opacity: 0;
+      }
+      70% {
+        transform: scale(0.94) rotate(var(--r, -3deg));
+        opacity: 1;
+      }
+      100% {
+        transform: rotate(var(--r, -3deg));
+      }
+    }
+    .stamps.center {
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .row .stamps {
+      flex: 1;
+    }
+    .stamp.win {
+      border-color: var(--sec);
+      color: var(--sec);
+    }
+    .guestnote {
+      font-size: 13px;
+      color: var(--soft);
+      border: 1.5px dashed var(--line);
+      padding: 6px 10px;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    .iconbtn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--sec);
+      background: var(--card);
+      color: var(--sec);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition:
+        background 0.15s,
+        color 0.15s;
+      flex: none;
+    }
+    .iconbtn .icon {
+      width: 22px;
+      height: 22px;
+    }
+    .iconbtn:hover,
+    .iconbtn:focus-visible {
+      background: var(--sec);
+      color: var(--card);
+      outline: none;
+    }
+    .iconbtn.new {
+      animation: pop 0.6s ease-out;
+    }
+    /* The country hint: a filled pill with a lit bulb, and a soft ring that keeps calling until it is tapped. */
+    .hintbtn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 16px 0 11px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--sec);
+      color: var(--oncolor);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      flex: none;
+      cursor: pointer;
+    }
+    .hintbtn .icon {
+      width: 22px;
+      height: 22px;
+      color: var(--bulb);
+    }
+    .hintbtn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      animation: beckon 2.2s ease-out 0.6s infinite;
+    }
+    .hintbtn:hover {
+      filter: brightness(1.12);
+    }
+    .hintbtn:focus-visible {
+      outline: 2px solid var(--sec);
+      outline-offset: 3px;
+    }
+    .hintbtn.new {
+      animation: pop 0.6s ease-out;
+    }
+    @keyframes beckon {
+      0% {
+        box-shadow: 0 0 0 0 var(--ring);
+      }
+      70%,
+      100% {
+        box-shadow: 0 0 0 12px transparent;
+      }
+    }
+    @keyframes pop {
+      0% {
+        transform: scale(0.4) rotate(-15deg);
+        opacity: 0;
+      }
+      60% {
+        transform: scale(1.15) rotate(8deg);
+        opacity: 1;
+      }
+      100% {
+        transform: none;
+      }
+    }
+
+    /* Country hint: a note pinned to the journal page. */
+    .fact {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--sec);
+      padding: 6px 10px 8px;
+      font-size: 14px;
+      transform: rotate(0.4deg);
+    }
+    .fact b {
+      display: block;
+      font-family: Caveat, cursive;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--sec);
+      line-height: 1.1;
+    }
+    .fact b .icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: -3px;
+      margin-right: 4px;
+    }
+
+    .guess {
+      position: relative;
+    }
+    .guess input {
+      width: 100%;
+      font: inherit;
+      font-size: 17px;
+      color: var(--ink);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px dashed var(--ink);
+      padding: 10px 2px 8px;
+      outline: none;
+      border-radius: 0;
+    }
+    .guess input:focus {
+      border-bottom-color: var(--sec);
+      border-bottom-style: solid;
+    }
+    .guess input::placeholder {
+      color: var(--soft);
+    }
+    .status {
+      font-size: 13px;
+      color: var(--soft);
+      min-height: 18px;
+      margin-top: 4px;
+    }
+    .status.err {
+      color: var(--acc);
+      font-weight: 700;
+    }
+    .status.near {
+      color: var(--nearink);
+      font-weight: 700;
+    }
+    .sug {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 0 var(--line);
+      max-height: 296px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--soft) var(--line);
+    }
+    .sug li {
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .sug li:first-child {
+      border-top: 0;
+    }
+    .sug li.hi {
+      background: var(--hl);
+    }
+    .guess.busy input {
+      opacity: 0.6;
+    }
+    .guess.busy .status::after {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-left: 8px;
+      border: 2px solid var(--sec);
+      border-right-color: transparent;
+      border-radius: 50%;
+      vertical-align: -1px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .sug small {
+      color: var(--soft);
+    }
+
+    /* Result card */
+    .result:focus {
+      outline: none;
+    }
+    .result {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 16px;
+      text-align: center;
+    }
+    .result .big {
+      font-family: 'DM Serif Display', serif;
+      font-size: 36px;
+      line-height: 1.05;
+      margin: 10px 0 2px;
+    }
+    .result .country {
+      color: var(--soft);
+    }
+    .result .stamp {
+      font-size: 15px;
+    }
+    .result .line {
+      font-size: 14px;
+      margin: 4px 0;
+    }
+    .result .fact {
+      text-align: left;
+      margin-top: 12px;
+      transform: none;
+    }
+    .section {
+      text-align: left;
+      font-size: 14px;
+      border-top: 1.5px dashed var(--line);
+      margin-top: 12px;
+      padding-top: 10px;
+    }
+    .section h2 {
+      font-family: Caveat, cursive;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--sec);
+      margin: 0 0 4px;
+      line-height: 1.1;
+    }
+    .guessed {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .guessed li {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 5px 0;
+    }
+    .gthumb {
+      position: relative;
+      padding: 2px;
+      border: 1px solid var(--line);
+      background: var(--frame);
+      display: block;
+    }
+    .gthumb img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .gthumb span {
+      position: absolute;
+      left: 5px;
+      bottom: 3px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 3px #000;
+    }
+    .gthumb:focus-visible {
+      outline: 2px solid var(--sec);
+      outline-offset: 2px;
+    }
+    .bar {
+      display: inline-block;
+      height: 8px;
+      background: var(--acc);
+      vertical-align: middle;
+      margin-right: 6px;
+      min-width: 2px;
+    }
+    .bar.ok {
+      background: var(--sec);
+    }
+    .credits {
+      text-align: left;
+      font-size: 13px;
+      color: var(--soft);
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+    .credits button {
+      background: none;
+      border: 0;
+      padding: 0;
+      text-decoration: underline;
+      font-size: 13px;
+      color: var(--soft);
+    }
+    /* Streak chip + flair button, one row. The chip looks like the flair once it's worn. */
+    .streakrow {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .streakchip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      padding: 4px 10px 4px 8px;
+      border-radius: 4px;
+      border: 1.5px solid var(--line);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .streakrow .streakchip .icon {
+      width: 17px;
+      height: 17px;
+      color: var(--acc);
+    }
+    .streakchip small {
+      color: var(--soft);
+      font-size: 13px;
+      margin-left: 2px;
+    }
+    .streakchip.on {
+      background: var(--sec);
+      border-color: var(--sec);
+      color: var(--oncolor);
+      transform: rotate(-1.5deg);
+    }
+    .streakchip.on .icon,
+    .streakchip.on small {
+      color: var(--oncolor);
+    }
+    .iconbtn.sm {
+      width: 30px;
+      height: 30px;
+      border-width: 1.5px;
+    }
+    .iconbtn.sm .icon {
+      width: 16px;
+      height: 16px;
+    }
+    .iconbtn.on {
+      background: var(--sec);
+      color: var(--oncolor);
+    }
+    .errmsg {
+      font-size: 13px;
+      color: var(--acc);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    /* Text buttons: outlined in teal, like the icon buttons. */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 13px;
+      border: 2px solid var(--sec);
+      border-radius: 20px;
+      background: var(--card);
+      color: var(--sec);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .btn svg {
+      width: 18px;
+      height: 18px;
+    }
+    .btn:hover,
+    .btn:focus-visible {
+      background: var(--sec);
+      color: var(--oncolor);
+      outline: none;
+    }
+    .ghost {
+      background: none;
+      border: 0;
+      padding: 10px 8px;
+      color: var(--soft);
+      text-decoration: underline;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .posted {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--sec);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .posted svg {
+      width: 18px;
+      height: 18px;
+    }
+    /* Asks before anything is changed on Reddit: what will show, then one clear button. */
+    .confirmbox {
+      text-align: left;
+      border: 1.5px dashed var(--sec);
+      padding: 10px 12px;
+      margin: 10px auto 0;
+      max-width: 440px;
+      font-size: 14px;
+    }
+    .confirmbox p {
+      margin: 0 0 8px;
+    }
+    .confirm {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .flairprev {
+      background: var(--sec);
+      color: var(--oncolor);
+      padding: 1px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .composer .preview {
+      background: var(--paper);
+      border-left: 3px solid var(--line);
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .composer label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .composer .opt {
+      font-weight: 400;
+      color: var(--soft);
+      font-size: 13px;
+    }
+    .composer textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      margin: 4px 0 2px;
+      resize: vertical;
+    }
+    .composer textarea:focus {
+      outline: 2px solid var(--sec);
+      border-color: transparent;
+    }
+    .composer .note {
+      font-size: 13px;
+      color: var(--soft);
+      margin: 2px 0 8px;
+    }
+    .composer code {
+      font-family: inherit;
+      background: var(--hl);
+      padding: 0 3px;
+    }
+    /* "Come back tomorrow": the countdown gets its own postmark-like block. */
+    .nextcard {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 14px auto 2px;
+      padding: 8px 18px 6px;
+      border: 2px solid var(--sec);
+      border-radius: 10px;
+      color: var(--sec);
+      width: fit-content;
+      min-width: 60%;
+    }
+    .nextcard span {
+      font-family: Caveat, cursive;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .nextcard b {
+      font-family: 'DM Serif Display', serif;
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .nextcard.old {
+      border-style: dashed;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    /* Test build: switch between the post's test postcards. */
+    .testbar {
+      border: 1.5px dashed var(--soft);
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .tdays {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tday {
+      min-width: 40px;
+      height: 34px;
+      border: 1.5px solid var(--sec);
+      background: var(--card);
+      color: var(--sec);
+      font-weight: 700;
+      padding: 0 8px;
+    }
+    .tday.current {
+      background: var(--sec);
+      color: var(--oncolor);
+    }
+    .primary {
+      background: var(--btn);
+      color: #fff;
+      border: 0;
+      padding: 10px 16px;
+      font-weight: 700;
+      box-shadow: 0 3px 0 var(--btnshadow);
+    }
+    .primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--btnshadow);
+    }
+    .primary[disabled] {
+      opacity: 0.7;
+    }
+    .primary:focus-visible,
+    .tday:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: #1d1711f5;
+      display: none;
+      z-index: 9;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lightbox.open {
+      display: block;
+    }
+    .lightbox.zoomed {
+      cursor: grab;
+    }
+    .lightbox.zoomed.panning {
+      cursor: grabbing;
+    }
+    .lightbox img {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      max-width: 100vw;
+      max-height: 100dvh;
+      transform-origin: 0 0;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    .lightbox .iconbtn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 1;
+    }
+    .lightbox .tip {
+      position: absolute;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+      color: #fffc;
+      font-size: 13px;
+      pointer-events: none;
+    }
+    /* About sheet */
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #1d171199;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet[hidden] {
+      display: none;
+    }
+    .sheet > div {
+      position: relative;
+      background: var(--card);
+      color: var(--ink);
+      width: min(560px, 100%);
+      max-height: 88dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 16px 18px 20px;
+      border-top: 4px solid var(--acc);
+      font-size: 14px;
+    }
+    .sheet h2 {
+      font-family: 'DM Serif Display', serif;
+      font-weight: 400;
+      color: var(--acc);
+      font-size: 26px;
+      margin: 0 44px 6px 0;
+    }
+    .sheet h3 {
+      font-family: Caveat, cursive;
+      font-size: 22px;
+      color: var(--sec);
+      margin: 12px 0 2px;
+    }
+    .sheet p,
+    .sheet ul {
+      margin: 0 0 6px;
+    }
+    .sheet ul {
+      padding-left: 18px;
+    }
+    .sheet .iconbtn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
+    .sheet .btn {
+      margin-top: 6px;
+    }
+    .sheet .stamp {
+      font-size: 13px;
+      padding: 0 5px;
+    }
+    @media (min-width: 620px) {
+      .sheet {
+        align-items: center;
+      }
+    }
+    .empty {
+      text-align: center;
+      padding: 40px 10px;
+      color: var(--soft);
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    /* A new photo is dealt onto the pile; the result card slides up. */
+    .polaroid.reveal {
+      animation: deal 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+    }
+    @keyframes deal {
+      0% {
+        transform: translate(10px, -14px) rotate(3deg);
+        opacity: 0;
+      }
+      100% {
+        transform: rotate(-1deg);
+        opacity: 1;
+      }
+    }
+    .result.rise {
+      animation: rise 0.4s ease-out both;
+    }
+    @keyframes rise {
+      0% {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+      100% {
+        transform: none;
+        opacity: 1;
+      }
+    }
+    .result.rise .stamp.thud {
+      animation-delay: 0.25s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .iconbtn.new,
+      .hintbtn.new,
+      .hintbtn::after,
+      .stamp.thud,
+      .polaroid.reveal,
+      .result.rise,
+      .guess.busy .status::after {
+        animation: none;
+      }
+      .polaroid {
+        transition: none;
+      }
+    }
+
+    /* The five photos: tap one to look back. The strip under each says how that guess went. */
+    .thumbs {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .thumb {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 3px 3px 7px;
+      background: var(--frame);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      cursor: pointer;
+      opacity: 0.8;
+    }
+    .thumb::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      bottom: 2px;
+      height: 3px;
+    }
+    .thumb.bad::after {
+      background: var(--acc);
+    }
+    .thumb.near::after {
+      background: var(--near);
+    }
+    .thumb.win::after {
+      background: var(--sec);
+      height: 4px;
+    }
+    .thumb.skip {
+      filter: grayscale(0.6);
+    }
+    .thumb img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .thumb {
+      position: relative;
+    }
+    .thumb span {
+      position: absolute;
+      left: 6px;
+      bottom: 9px;
+      font:
+        700 13px 'Courier Prime',
+        monospace;
+      color: #fff;
+      text-shadow: 0 0 3px #000;
+    }
+    .thumb.locked {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 4 / 3;
+      background: transparent;
+      border: 2px dashed var(--soft);
+      color: var(--soft);
+      font:
+        700 18px 'Courier Prime',
+        monospace;
+      cursor: default;
+      opacity: 1;
+    }
+    .thumb.on {
+      opacity: 1;
+      outline: 2px solid var(--sec);
+    }
+    .thumb:focus-visible {
+      outline: 2px solid var(--sec);
+      outline-offset: 2px;
+    }
+
+    /* Phones: the photo gets the room. Typing hides everything but the photo and the input. */
+    @media not ((min-width: 900px) or ((min-width: 620px) and (pointer: fine))) {
+      .photo {
+        aspect-ratio: auto;
+        height: min(calc(100vw * 0.75), calc(100dvh - 250px));
+        min-height: 180px;
+      }
+      body.typing .guestnote,
+      body.typing header,
+      body.typing .row,
+      body.typing .fact,
+      body.typing .caption,
+      body.typing .thumbs,
+      body.typing .testbar {
+        display: none;
+      }
+      body.typing .polaroid {
+        transform: none;
+        padding: 4px;
+      }
+      body.typing .photo {
+        height: min(calc(100vw * 0.75), 38dvh);
+      }
+      body.typing .sug {
+        max-height: 132px;
+      }
+      .stage.done .photo {
+        height: min(calc(100vw * 0.5), 30dvh);
+        min-height: 120px;
+      }
+      .stage.done .caption {
+        display: none;
+      }
+      .stage.done .thumbs {
+        margin-top: 0;
+      }
+    }
+    /* Wide (desktop / expanded): photo ~60% on the left, everything else on the right. */
+    @media (min-width: 900px), ((min-width: 620px) and (pointer: fine)) {
+      .sub span {
+        display: inline;
+      }
+      .sub span + span::before {
+        content: ' · ';
+      }
+      .app {
+        padding: 16px 24px;
+      }
+      .stage {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 28px;
+      }
+      .left {
+        flex: 0 0 60%;
+      }
+      .right {
+        flex: 1;
+        padding-top: 4px;
+        min-width: 0;
+      }
+      .title {
+        font-size: 30px;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1 class="title">Today's Town</h1>
+        <div class="sub" id="sub"></div>
+        <button
+          type="button"
+          class="iconbtn sm"
+          id="infoBtn"
+          aria-label="How to play, your data and reporting a problem"
+          title="About"
+        ></button>
+      </header>
+      <main class="stage" id="stage">
+        <div class="empty">Opening today's postcard…</div>
+      </main>
+    </div>
+    <div
+      class="lightbox"
+      id="lb"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo, full screen"
+    >
+      <img alt="">
+      <button
+        type="button"
+        class="iconbtn"
+        id="lbClose"
+        aria-label="Close"
+      ></button>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="sheet" id="info" hidden>
+      <div role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+        <button
+          type="button"
+          class="iconbtn"
+          id="infoClose"
+          aria-label="Close"
+        ></button>
+        <h2 id="infoTitle">Today's Town</h2>
+        <p>
+          One city a day, the same for everyone. Find it in as few photos as you
+          can.
+        </p>
+        <h3>How to play</h3>
+        <ul>
+          <li>
+            Photo 1 shows almost nothing. Every wrong guess shows the next,
+            clearer photo: five photos, five guesses.
+          </li>
+          <li>Type a city, or a country to list its cities.</li>
+          <li>
+            A wrong guess gets a stamp: <span class="stamp">✗</span> wrong,
+            <span class="stamp near">≈</span>
+            right country, wrong city.
+          </li>
+          <li>
+            Stuck after three guesses abroad? Tap Hint for a fact about the
+            country.
+          </li>
+          <li>
+            A new city every day at 00:00 UTC. Your first game of the day counts
+            for your streak.
+          </li>
+        </ul>
+        <h3>Your data</h3>
+        <p>
+          The game keeps your guesses, your streak and your flair choice, and
+          deletes them 30 days after your last game. "Found by" and "where
+          everyone guessed" are anonymous totals. Nothing is posted or changed
+          on your account unless you tap to confirm it.
+        </p>
+        <h3>Something wrong?</h3>
+        <p>
+          A broken photo, a city that should have counted, a bug: tell the
+          moderators.
+        </p>
+        <button type="button" class="btn" id="report">Report a problem</button>
+      </div>
+    </div>
+    <div class="sr" aria-live="polite" id="live"></div>
+    <script src="game.js" type="module"></script>
+  </body>
+</html>

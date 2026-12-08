@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+/public/*.js*
+/.env
+/public/p/
+# Answers – server-only; written by tools/photo-pipeline/export.mjs
+/src/server/data/
